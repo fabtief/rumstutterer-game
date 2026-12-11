@@ -14,6 +14,9 @@ create index if not exists scores_time_idx on public.scores (time_ms asc);
 
 alter table public.scores enable row level security;
 
+-- Zugriff für Besucher ohne Login (anon): nur lesen und eintragen.
+grant select, insert on public.scores to anon;
+
 -- Jeder darf die Bestenliste lesen …
 create policy "scores_read" on public.scores
   for select to anon using (true);

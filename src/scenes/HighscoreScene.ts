@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { C, H, W, setupCamera } from '../config/game';
 import { fetchTop } from '../core/Highscore';
+import { Music } from '../core/Music';
 import { formatTime } from '../core/RunState';
 import { button, mkText, panel } from '../ui/text';
 
@@ -9,6 +10,7 @@ export class HighscoreScene extends Phaser.Scene {
 
   create(): void {
     setupCamera(this);
+    Music.play('menu');
     this.cameras.main.fadeIn(250, 14, 16, 19);
     const g = this.add.graphics();
     panel(g, 150, 22, W - 300, H - 44, C.red);

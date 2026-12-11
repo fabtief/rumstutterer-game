@@ -122,14 +122,24 @@ export class UIScene extends Phaser.Scene {
   // ------------------------------------------------------------------ Touch
   private buildTouch(): void {
     type Draw = (g: Phaser.GameObjects.Graphics, cx: number, cy: number) => void;
+    // Jede Taste merkt sich, welcher Finger sie hält. Loslassen eines Fingers (z. B. Springen)
+    // gibt nur dessen Taste frei – „rechts“ bleibt gedrückt, der Sprung geht diagonal weiter.
+    const releases: Map<number, () => void>[] = [];
     const mk = (cx: number, cy: number, draw: Draw, on: (d: boolean) => void): Phaser.GameObjects.Graphics => {
       const g = this.add.graphics().setAlpha(0.75).setVisible(false);
       panel(g, cx - 34, cy - 34, 68, 68, C.line, C.panel2);
       draw(g, cx, cy);
       const z = hitArea(this, cx - 44, cy - 44, 88, 88);
-      z.on('pointerdown', () => on(true));
-      z.on('pointerup', () => on(false));
-      z.on('pointerout', () => on(false));
+      const owners = new Map<number, () => void>();
+      releases.push(owners);
+      const release = (p: Phaser.Input.Pointer): void => {
+        if (!owners.has(p.id)) return;
+        owners.delete(p.id);
+        if (owners.size === 0) on(false);
+      };
+      z.on('pointerdown', (p: Phaser.Input.Pointer) => { owners.set(p.id, () => release(p)); on(true); });
+      z.on('pointerup', release);
+      z.on('pointerout', release);
       this.touchGfx.push(g);
       return g;
     };
@@ -150,7 +160,8 @@ export class UIScene extends Phaser.Scene {
     const show = (): void => this.touchGfx.forEach((g) => g.setVisible(true));
     if (this.sys.game.device.input.touch) show();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (p.wasTouch) show(); });
-    this.input.on('pointerup', () => { this.touch.left = this.touch.right = this.touch.jump = false; });
+    // Sicherheitsnetz: Finger, der irgendwo losgelassen wird, gibt nur seine eigenen Tasten frei.
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => releases.forEach((m) => m.get(p.id)?.()));
   }
 
   // ------------------------------------------------------------------ Dialoge

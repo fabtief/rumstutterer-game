@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { C, GAME_SUBTITLE, GAME_TITLE, H, W, setupCamera } from '../config/game';
 import { formatTime, run } from '../core/RunState';
+import { Music } from '../core/Music';
 import { Sfx } from '../core/Sfx';
 import { LEVELS } from '../data/levels';
 import { SETS } from '../sets';
@@ -16,6 +17,7 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     setupCamera(this);
     this.cameras.main.fadeIn(300, 11, 15, 23);
+    Music.play('menu');
     // Lebendige Lackierlinie als Hintergrund
     this.backdrop = SETS.paintshop.build(this);
     this.add.rectangle(0, 0, W, H, 0x0b0f17, 0.62).setOrigin(0).setDepth(50);
@@ -37,7 +39,7 @@ export class MenuScene extends Phaser.Scene {
     items.push(['Bestenliste', () => this.go(() => this.scene.start('Highscore')), C.white]);
     items.push(['So geht’s', () => this.help(), C.panel2]);
     this.menuButtons = items.map(([label, cb, fill], i) =>
-      button(this, W / 2, 232 + i * 66, label, () => { Sfx.play('ok'); cb(); }, { w: 420, h: 52, fill, depth: 51, size: label.length > 24 ? 13 : 17 }));
+      button(this, W / 2, 232 + i * 66, label, () => { Music.play('menu'); Sfx.play('ok'); cb(); }, { w: 420, h: 52, fill, depth: 51, size: label.length > 24 ? 13 : 17 }));
   }
 
   update(_t: number, dt: number): void { this.backdrop?.update(dt); }

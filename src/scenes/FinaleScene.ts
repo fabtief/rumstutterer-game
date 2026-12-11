@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { C, H, RECIPIENT_NAME, W, setupCamera } from '../config/game';
 import { lastName, remoteConfigured, sanitizeName, submitScore } from '../core/Highscore';
 import { formatTime, run } from '../core/RunState';
+import { Music } from '../core/Music';
 import { buzz, Sfx } from '../core/Sfx';
 import { BUG_LEVELS, LEVELS } from '../data/levels';
 import { button, mkText, panel } from '../ui/text';
@@ -18,6 +19,7 @@ export class FinaleScene extends Phaser.Scene {
     setupCamera(this, 0x0e1013);
     this.cameras.main.fadeIn(500, 14, 16, 19);
     Sfx.play('success');
+    Music.play('party');
     buzz([60, 40, 60, 40, 200]);
     this.confetti();
     // Der Super-Bugfixer feiert mit

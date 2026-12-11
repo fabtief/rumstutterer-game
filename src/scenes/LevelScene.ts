@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
 import { C, CHAR_SCALE, FLOOR_Y, H, PX, ZOOM } from '../config/game';
 import { formatTime, run } from '../core/RunState';
+import { Music } from '../core/Music';
 import { buzz, Sfx } from '../core/Sfx';
 import { DODGE_LINES, RED_COLLEAGUE_LINES, SUCCESS_JOKES } from '../data/jokes';
 import { LEVELS } from '../data/levels';
@@ -105,6 +106,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
     else { this.scene.launch('UI', { level: this }); this.ui = existing; }
 
     this.spawnIn = BALANCE.firstColleagueMs;
+    Music.play(this.def.kind === 'coffee' ? 'party' : 'level');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => run.save());
     this.time.delayedCall(400, () => this.briefing());
   }
@@ -231,6 +233,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
   private emergencyStop(): void {
     this.frozen = true;
     this.set.setStopped(true);
+    Music.pause();
     Sfx.play('horn');
     buzz([200, 80, 200]);
     this.cameras.main.shake(300, 0.006);
@@ -242,7 +245,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
         title: 'NOTHALT AUSGELÖST',
         body: `${this.def.estopLine ?? Phaser.Utils.Array.GetRandom(ESTOP_LINES)}\n\nZeitstrafe: +${BALANCE.estopS} s`,
         accent: C.red,
-        buttons: [{ label: 'Quittieren', fill: C.yellow, cb: () => { this.set.setStopped(false); this.frozen = false; } }],
+        buttons: [{ label: 'Quittieren', fill: C.yellow, cb: () => { this.set.setStopped(false); this.frozen = false; Music.resume(); } }],
       });
     });
   }
@@ -410,13 +413,14 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
   }
 
   openPause(): void {
+    Music.pause();
     this.ui.dialog({
       title: 'PAUSE',
       body: 'Der Timer steht.',
       stopTimer: true,
       buttons: [
-        { label: 'Weiter', fill: C.white },
-        { label: 'Menü', fill: C.panel2, cb: () => { run.save(); this.scene.stop('UI'); this.scene.start('Menu'); } },
+        { label: 'Weiter', fill: C.white, cb: () => Music.resume() },
+        { label: 'Menü', fill: C.panel2, cb: () => { Music.resume(); run.save(); this.scene.stop('UI'); this.scene.start('Menu'); } },
       ],
     });
   }

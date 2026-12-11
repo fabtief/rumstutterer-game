@@ -3,6 +3,22 @@
 Alle wichtigen Änderungen an **THE RUMSTUTTERER – The Hunt for the Bug**.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [0.5.1] – 2026-12-11
+
+### Behoben
+- Keine Musik/Töne auf manchen Geräten (v. a. iPhone/Safari): Der Ton wird jetzt direkt beim ersten Antippen freigeschaltet; Musik und Soundeffekte teilen sich einen AudioContext.
+- iPhone (iOS 17+): Ton läuft auch bei aktivem Lautlos-Schalter.
+
+## [0.5.0] – 2026-12-11
+
+### Hinzugefügt
+- 8-Bit-Musik ohne Audiodateien (`src/core/Music.ts`, eigene Kompositionen): ruhige Menü-Melodie, treibender Level-Groove, fröhlicher Party-Track für Finale und Siegerehrung.
+- Musik verstummt bei Pause und Nothalt und folgt dem Ton-Schalter.
+
+### Geändert
+- Bestenliste unterstützt die neuen Supabase-Schlüssel (`sb_publishable_…`); Tabellenrechte für Besucher ohne Login in `supabase/schema.sql` ergänzt.
+- Party-Level nutzt jetzt die Musik statt des eingebauten Beats.
+
 ## [0.4.0] – 2026-12-11
 
 ### Hinzugefügt

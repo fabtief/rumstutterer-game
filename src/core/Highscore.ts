@@ -27,9 +27,10 @@ const TABLE = 'scores';
 
 export const remoteConfigured = (): boolean => Boolean(URL_ && KEY_);
 
+/** Neue Supabase-Schlüssel (sb_publishable_…) nur im apikey-Header; alte anon-JWTs zusätzlich als Bearer. */
 const headers = (): Record<string, string> => ({
   apikey: KEY_,
-  Authorization: `Bearer ${KEY_}`,
+  ...(KEY_.startsWith('eyJ') ? { Authorization: `Bearer ${KEY_}` } : {}),
   'Content-Type': 'application/json',
 });
 

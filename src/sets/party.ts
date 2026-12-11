@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { PixelArt } from '../art/pixel';
 import { PX } from '../config/game';
-import { Sfx } from '../core/Sfx';
 import { A, K, coffeeMachine, doorOpener, drawDoors, drawFar, farWidth, hallBase, operatorDesk, placeLayers, sparkle, symptom } from './common';
 import type { SetDef, SetHandle } from './types';
 
@@ -128,7 +127,6 @@ export const party: SetDef = {
         beatT += dt;
         if (beatT > 250) {
           beatT = 0; beat++;
-          Sfx.play(beat % 2 ? 'hat' : 'kick');
           tiles.forEach((tl, i) => tl.setFillStyle(COLORS[(i + beat) % COLORS.length], 0.45));
         }
       },

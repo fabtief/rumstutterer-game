@@ -1,10 +1,10 @@
+import { audioContext } from './audio';
 import { store } from './storage';
 
 type Sound = 'blip' | 'ok' | 'err' | 'success' | 'tool' | 'horn' | 'jump' | 'freeze' | 'door' | 'talk' | 'kick' | 'hat' | 'power';
 
 /** Minimaler Synth-Sound ohne Audiodateien (Web Audio). Stummschaltbar, Zustand wird gespeichert. */
 class SfxEngine {
-  private ctx: AudioContext | null = null;
   muted = store.get('rumstutterer.muted') === '1';
 
   setMuted(m: boolean): void {
@@ -12,15 +12,7 @@ class SfxEngine {
     store.set('rumstutterer.muted', m ? '1' : '0');
   }
 
-  private ensure(): AudioContext | null {
-    if (!this.ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return null;
-      this.ctx = new AC();
-    }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
-    return this.ctx;
-  }
+  private ensure(): AudioContext | null { return audioContext(); }
 
   private tone(freq: number, dur: number, type: OscillatorType, vol: number, when = 0, slideTo?: number): void {
     const ctx = this.ensure();
