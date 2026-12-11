@@ -1,0 +1,10 @@
+{
+  "name": "THE RUMSTUTTERER – The Hunt for the Bug",
+  "short_name": "Rumstutterer",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e1013",
+  "theme_color": "#0e1013",
+  "icons": []
+}

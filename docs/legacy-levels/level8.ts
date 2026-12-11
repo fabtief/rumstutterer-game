@@ -1,0 +1,55 @@
+import type { LevelDef } from '../types';
+
+const STATE = 'Empfangener Anlagenzustand: RECIPE_CHANGE (seit 03:12:07).';
+
+export const level8: LevelDef = {
+  no: 8,
+  key: 'master_bug',
+  name: 'The Master Bug',
+  difficulty: 'Finale',
+  theme: 'master',
+  mission: 'Die ganze Anlage verhält sich merkwürdig. Sind das wirklich viele Fehler?',
+  briefing:
+    'Die gesamte Anlage verhält sich merkwürdig. Mehrere Bereiche melden unterschiedliche Probleme.\n\nDer Operator Desk zeigt widersprüchliche Zustände, einzelne Feldbus-Teilnehmer sind nicht erreichbar, die Meldeampel blinkt, im Hochvakuum treten sporadisch Exceptions auf. Ein Reload Devices hilft nicht.\n\nNutze alles, was du gelernt hast.',
+  worldWidth: 2800,
+  bugId: 'master',
+  objects: [
+    { id: 'desk', label: 'Operator Desk', kind: 'desk', x: 250, quote: 'nicht_schoen',
+      text: `Der Desk zeigt gleichzeitig „Anlage in Produktion“ und „Rezeptwechsel läuft“.\n\n${STATE}`,
+      wrong: 'Der Desk zeigt widersprüchliche Zustände, aber er hat sie nicht erfunden.' },
+    { id: 'feldbus', label: 'Feldbus-Teilnehmer 4', kind: 'module', x: 640,
+      text: `Nicht erreichbar. Er wartet auf „PRODUCTION“ und bekommt „RECIPE_CHANGE“.\n\n${STATE}`,
+      wrong: 'Der Teilnehmer ist nicht defekt. Er bekommt nur den falschen Zustand.' },
+    { id: 'ampel', label: 'Meldeampel', kind: 'tower', x: 900,
+      text: `Sie blinkt: „Zustand unklar“.\n\n${STATE}`,
+      wrong: 'Die Ampel blinkt, weil man ihr einen unklaren Zustand schickt.' },
+    { id: 'vakuum', label: 'Hochvakuum-Steuerung', kind: 'pump', x: 1170, quote: 'nochmal',
+      text: `Sporadische Exceptions: unerwarteter Zustand RECIPE_CHANGE während HIGH_VAC.\n\n${STATE}`,
+      wrong: 'Die Exception ist echt – aber der unerwartete Zustand kommt von außen.' },
+    { id: 'rezept', label: 'Rezeptverwaltung', kind: 'server', x: 1440,
+      text: 'Der Rezeptwechsel B → C wurde um 03:12 sauber abgeschlossen. Status: „fertig“.\n\nWer setzt jetzt eigentlich den Anlagenzustand zurück?',
+      wrong: 'Die Rezeptverwaltung hat ihren Job erledigt. Der Wechsel ist längst fertig.' },
+    { id: 'master', label: 'Zentrale Steuerlogik (Master)', kind: 'cabinet', x: 1730,
+      text: 'Der Rezeptwechsel ist längst abgeschlossen, aber PlantState bleibt auf RECIPE_CHANGE hängen.\n\nDie Master-Logik gibt den veralteten Zustand an alle nachgelagerten Systeme weiter. Ein Fehler – viele Symptome.' },
+    { id: 'roboter', label: 'Wafer-Roboter', kind: 'robot', x: 2050,
+      text: `Wartet auf Freigabe und macht Pause.\n\n${STATE}`,
+      wrong: 'Der Roboter wartet nur geduldig auf eine Freigabe, die nicht kommt.' },
+    { id: 'uebersicht', label: 'Anlagenübersicht', kind: 'monitor', x: 2330, quote: 'frage',
+      text: 'Fünf Bereiche rot oder gelb. Alle melden dasselbe: PlantState = RECIPE_CHANGE.\n\nZufall? Das fühlt sich nicht nach fünf Fehlern an.',
+      wrong: 'Die Übersicht zeigt nur zusammen, was die Bereiche melden.' },
+    { id: 'torte', label: 'Geburtstagstorte', kind: 'coffee', x: 2650, egg: true,
+      text: 'Eine Torte auf dem Schaltschrank. Wer hat die hier vergessen?\n\nAlles Gute!' },
+  ],
+  tools: {
+    service: { text: 'Service: „Bei uns funktioniert das.“\n\n„Alle Bereiche melden dasselbe? Dann liegt es vielleicht nicht an jedem Bereich …“' },
+    scope: { text: 'Trace PlantState: Der Master setzt den Wert um 03:12:07 auf RECIPE_CHANGE und ändert ihn danach nie wieder. Alle Systeme empfangen denselben Wert.', highlight: 'master' },
+    backup: { text: 'Backup von gestern: PlantState wurde nach dem Rezeptwechsel auf PRODUCTION zurückgesetzt. Die aktuelle Version tut das nicht mehr.' },
+    breakpoint: { text: 'Breakpoint in Master.Step(): Der Rücksetzzweig „PlantState := PRODUCTION“ wird nie erreicht.' },
+    f9: { text: 'F9 – Programm steht! Mitten im Master-Zyklus. Er wartet auf ein Ereignis, das nie kommt.' },
+  },
+  solved: {
+    title: 'Zentraler Steuerungsfehler',
+    explanation: 'Ein Fehler in der zentralen Steuerungslogik gibt einen falschen Anlagenzustand weiter und beeinflusst mehrere nachgelagerte Systeme.',
+    aha: 'Die einzelnen Fehler waren nicht unabhängig voneinander.',
+  },
+};

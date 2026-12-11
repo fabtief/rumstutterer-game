@@ -1,0 +1,56 @@
+import type { LevelDef } from '../types';
+
+export const level2: LevelDef = {
+  no: 2,
+  key: 'operator_desk',
+  name: 'The Operator Desk',
+  difficulty: 'Einfach–Mittel',
+  theme: 'control',
+  mission: 'Der Operator Desk zeigt merkwürdige Meldungen. Finde den Bug!',
+  briefing:
+    'Der Operator Desk zeigt merkwürdige Anlagenmeldungen: Sie erscheinen in falscher Reihenfolge, die Zeitstempel passen nicht zusammen.\n\nIn der Anlagensteuerung sieht alles normal aus. Ein Reload des Operator Desk hilft – aber nur kurz.',
+  worldWidth: 2200,
+  bugId: 'desk_pc',
+  objects: [
+    { id: 'op_desk', label: 'Operator Desk', kind: 'desk', x: 250, quote: 'nicht_schoen',
+      text: 'Der Operator Desk zeigt die Anlagenmeldungen. Alles sieht aus wie immer – nur die Reihenfolge der Meldungen ist … kreativ. Ein Reload des Desk hilft kurz.',
+      wrong: 'Der Desk zeigt nur an, was er bekommt. Er ist das Opfer, nicht der Täter.' },
+    { id: 'meldeliste', label: 'Meldeliste', kind: 'monitor', x: 620,
+      text: 'Meldeliste:\n14:03:12  Pumpe P2 gestartet\n14:02:58  Ventil V4 geöffnet\n14:03:07  Schleuse geschlossen\n\nDas Ventil öffnet laut Liste NACH der Pumpe, in Wirklichkeit davor. Die Liste ist durcheinander.',
+      wrong: 'Die Liste sortiert nur nach Zeitstempel. Wenn die falsch sind, ist sie auch durcheinander.' },
+    { id: 'sps', label: 'Anlagensteuerung (SPS)', kind: 'cabinet', x: 950, quote: 'nochmal',
+      text: 'Die SPS läuft sauber. Zyklus ok, Zeit 14:03:41. Alle Abläufe laufen in der richtigen Reihenfolge ab.\n\nIn der Steuerung sieht alles normal aus.',
+      wrong: 'Die SPS ist unschuldig. Ihre Uhr stimmt – das ist ja das Seltsame.' },
+    { id: 'wanduhr', label: 'Wanduhr', kind: 'clock', x: 1220,
+      text: 'Wanduhr: 14:03. Geht richtig.',
+      wrong: 'Die Wanduhr hängt an keinem System. Sie geht einfach richtig.' },
+    { id: 'desk_pc', label: 'Operator-Desk-PC', kind: 'terminal', x: 1480, quote: 'nochmal',
+      text: 'Systemzeit: 14:09:41\nZeitzone: UTC (statt UTC+1)\nLetzte Zeitsynchronisation: vor 3 Tagen\n\nDer PC stempelt Meldungen mit seiner eigenen Uhr und mischt sie mit den Zeitstempeln der SPS.',
+      popup: {
+        action: 'Desk neu laden',
+        question: 'Reload Operator Desk?',
+        options: [
+          { label: 'Yes', result: 'Der Desk lädt neu … und synchronisiert dabei kurz die Zeit. Die Reihenfolge stimmt wieder. Für ein paar Minuten. Ursache nicht beseitigt.' },
+          { label: 'No', result: 'Du lässt den Reload sein. Du ahnst, dass er das Problem eh nur kurz übertünchen würde.' },
+        ],
+      } },
+    { id: 'logviewer', label: 'Log-Viewer', kind: 'terminal', x: 1740,
+      text: 'Log-Viewer:\n#4470  14:03:38  (Zeitstempel SPS)\n#4471  14:09:41  (Zeitstempel PC)\n\nMeldung #4471 kommt scheinbar aus der Zukunft. Dabei ist es erst 14:03!',
+      wrong: 'Der Viewer zeigt nur an, was in den Logs steht. Er kann nichts für die Zeitstempel.' },
+    { id: 'switch', label: 'Netzwerk-Switch', kind: 'module', x: 1960,
+      text: 'Alle Ports grün. Verbindung zwischen SPS und Desk ok. Keine verlorenen Pakete.',
+      wrong: 'Der Switch leitet alles brav weiter. Auch die falschen Zeitstempel.' },
+    { id: 'kaffee', label: 'Kaffeemaschine', kind: 'coffee', x: 2120, egg: true,
+      text: 'Die Kaffeemaschine hat einen Fehlercode: E-42. Immerhin ein Gerät, das offen zugibt, dass es ein Problem hat.' },
+  ],
+  tools: {
+    service: { text: 'Service: „Bei mir funktioniert’s.“\n\n„Das kann eigentlich gar nicht sein … zeigen Anlage und Desk überhaupt dieselbe Uhrzeit?“' },
+    backup: { text: 'Log-Vergleich: Gestern hatten PC und SPS dieselbe Zeit. Heute liegt der PC 6 Minuten 14 Sekunden vor – und der Versatz wird größer.', highlight: 'desk_pc' },
+    scope: { text: 'Trace der Meldungen: Alle Meldungen, die der PC selbst stempelt, liegen ca. 6 Minuten in der Zukunft. Die der SPS sind korrekt.' },
+  },
+  solved: {
+    title: 'Falsche Zeitstempel durch fehlerhafte Zeitsynchronisation',
+    explanation: 'Der Operator-Desk-PC läuft mit falscher Zeitzone und ist seit Tagen nicht synchronisiert. Seine Zeitstempel mischen sich mit denen der SPS.',
+    aha: 'Eine Meldung kam scheinbar aus der Zukunft.',
+  },
+};

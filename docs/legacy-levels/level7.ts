@@ -1,0 +1,58 @@
+import type { LevelDef } from '../types';
+
+export const level7: LevelDef = {
+  no: 7,
+  key: 'recipe_switch',
+  name: 'The Recipe Switch',
+  difficulty: 'Sehr schwer',
+  theme: 'recipe',
+  mission: 'Nach dem Produktwechsel arbeitet die Anlage mit teils falschen Parametern. Finde den Bug!',
+  briefing:
+    'Nach einem Produktwechsel arbeitet die Anlage mit teilweise falschen Parametern.\n\nDer Operator Desk zeigt das richtige Produkt, die Anlage startet den nächsten Prozess – aber einzelne Parameter passen nicht zum ausgewählten Produkt. Ein Download behebt das Problem scheinbar. Nach dem nächsten Wechsel tritt es erneut auf.',
+  worldWidth: 2500,
+  bugId: 'parameter',
+  objects: [
+    { id: 'desk', label: 'Operator Desk', kind: 'desk', x: 250,
+      text: 'Der Desk zeigt „Produkt B“ – korrekt. Der Operator hat gewählt, der Desk bestätigt. Alles grün.',
+      wrong: 'Der Desk zeigt das richtige Produkt. Er ist unschuldig – nur ahnungslos.' },
+    { id: 'rezeptdb', label: 'Rezeptverwaltung', kind: 'server', x: 590,
+      text: 'Rezept B ist vollständig hinterlegt: Version 14, alle 40 Parameter vorhanden und plausibel.',
+      wrong: 'Die Rezeptverwaltung ist korrekt. Dort liegt das richtige Rezept. Es kommt nur nicht komplett an.' },
+    { id: 'sps', label: 'Anlagensteuerung', kind: 'cabinet', x: 880, quote: 'nicht_schoen',
+      text: 'Startet den nächsten Prozess und meldet „Produkt B aktiv“. Läuft ohne Fehlermeldung.\n\nDass einzelne Parameter nicht passen, merkt die Steuerung nicht.',
+      wrong: 'Die Steuerung arbeitet mit dem, was sie hat. Aber warum hat sie teils alte Werte?' },
+    { id: 'gas', label: 'Gasflussregler', kind: 'valve', x: 1150,
+      text: 'Gasfluss: 120 sccm.\n\nRezept B verlangt 85 sccm. Rezept A (vorheriges Produkt) hatte 120 sccm.',
+      wrong: 'Der Regler stellt nur ein, was ihm vorgegeben wird. Der Wert 120 sccm stammt von Produkt A.' },
+    { id: 'heater', label: 'Heizung', kind: 'module', x: 1400,
+      text: 'Solltemperatur: 350 °C.\n\nRezept B verlangt 280 °C. Rezept A hatte 350 °C.',
+      wrong: 'Die Heizung folgt ihrem Sollwert. Der Sollwert ist veraltet, nicht die Heizung.' },
+    { id: 'parameter', label: 'Parameterdatensatz (Steuerung)', kind: 'terminal', x: 1670, quote: 'nochmal',
+      text: 'Der Datensatz wurde nur teilweise überschrieben: 37 von 40 Parametern gehören zu Produkt B, drei (Gasfluss, Temperatur, Haltezeit) noch zu Produkt A.\n\nEin Teil der Steuerung arbeitet noch mit alten Werten.',
+      popup: {
+        action: 'Online Change oder Download?',
+        question: 'Online Change oder Download?',
+        options: [
+          { label: 'Online Change', result: 'Online Change … Abbruch! Die Steuerung geht in STOP. Das war die Antwort, die niemand hören wollte.', penaltyS: 5 },
+          { label: 'Download', result: 'Download läuft … alles wieder in Ordnung. Scheinbar. Bis zum nächsten Produktwechsel.' },
+        ],
+      } },
+    { id: 'wafer', label: 'Wafer-Roboter', kind: 'robot', x: 1990,
+      text: 'Greift den Wafer, setzt ihn sauber ab. Arbeitet exakt – nach den Parametern, die man ihm gibt.',
+      wrong: 'Der Roboter arbeitet präzise nach den Vorgaben. Auch den veralteten.' },
+    { id: 'prozesssensor', label: 'Prozess-Sensor', kind: 'sensor', x: 2250,
+      text: 'Misst plausibel. Seine Werte passen zu den falschen Parametern – er ist halt konsistent.',
+      wrong: 'Der Sensor misst korrekt. Er misst nur den falschen Prozess.' },
+  ],
+  tools: {
+    service: { text: 'Service: „Bei uns steht Produkt B.“\n\n„Stimmt. Aber was glaubt die Anlage eigentlich, was sie gerade produziert?“' },
+    backup: { text: 'Backup einspielen und vergleichen: Parameterliste Produkt B gegen Ist-Stand. Drei Parameter weichen ab: Gasfluss, Temperatur, Haltezeit. Alle gehören zum selben Block in der Steuerung.', highlight: 'parameter' },
+    breakpoint: { text: 'Breakpoint beim Produktwechsel: Der Wechsel-Baustein schreibt nur die Blöcke 1 und 3. Block 2 wird nicht aktualisiert.', highlight: 'parameter' },
+    scope: { text: 'Trace der Sollwerte: Nach dem Produktwechsel wird der Gasfluss-Sollwert nicht geändert. Beim Download springt er dagegen sofort auf 85 sccm.' },
+  },
+  solved: {
+    title: 'Parameterdatensatz beim Wechsel nicht vollständig aktualisiert',
+    explanation: 'Ein Teil der Steuerung arbeitet noch mit den Werten des vorherigen Produkts. Ein Download behebt es nur bis zum nächsten Wechsel.',
+    aha: 'Auf dem Bildschirm steht das richtige Produkt – aber die Anlage glaubt noch, sie müsse das vorherige produzieren.',
+  },
+};

@@ -1,0 +1,56 @@
+import type { LevelDef } from '../types';
+
+export const level3: LevelDef = {
+  no: 3,
+  key: 'high_vacuum',
+  name: 'High Vacuum',
+  difficulty: 'Mittel',
+  theme: 'vacuum',
+  mission: 'Die Vakuumanlage wirft sporadisch eine Exception. Finde den Bug!',
+  briefing:
+    'Die Vakuumanlage wirft sporadisch eine Exception und bricht den Prozess ab.\n\nDie Pumpen laufen normal, die Druckwerte sind unauffällig. Der Fehler tritt nur bei bestimmten Zustandswechseln auf. Ein Reload TMC hilft vorübergehend.',
+  worldWidth: 2300,
+  bugId: 'sequence',
+  objects: [
+    { id: 'turbo', label: 'Turbopumpe', kind: 'pump', x: 270,
+      text: 'Turbopumpe: 60.000 U/min, Temperatur normal, Lager ruhig. Die Pumpe läuft, wie sie soll.',
+      wrong: 'Die Pumpe läuft sauber. Sie macht, was man ihr sagt.',
+      popup: {
+        action: 'Reload TMC?',
+        question: 'Reload TMC?',
+        options: [
+          { label: 'Yes', result: 'TMC wird neu geladen. Der Prozess läuft wieder … bis zum nächsten bestimmten Zustandswechsel.' },
+          { label: 'No', result: 'Du lässt den TMC in Ruhe. Mutig. Aber vielleicht richtig.' },
+        ],
+      } },
+    { id: 'vorpumpe', label: 'Vorpumpe', kind: 'pump', x: 520,
+      text: 'Vorpumpe: läuft, Ölstand ok, kein auffälliges Geräusch.',
+      wrong: 'Die Vorpumpe ist völlig unauffällig.' },
+    { id: 'druck', label: 'Druckanzeige Hochvakuum', kind: 'sensor', x: 780,
+      text: '3,2e-6 mbar – stabil.\n\nAuch kurz vor den Abbrüchen. Die Druckwerte sind unauffällig, der Sensor liefert plausible Zahlen.',
+      wrong: 'Der Sensor ist in Ordnung – die Werte sind plausibel und konstant.' },
+    { id: 'schieber', label: 'Plattenventil', kind: 'valve', x: 1040,
+      text: 'Öffnet und schließt wie vorgesehen. Position und Endschalter sind plausibel.',
+      wrong: 'Das Ventil schaltet korrekt. Mechanisch alles in Ordnung.' },
+    { id: 'kammer', label: 'Hochvakuumkammer', kind: 'chamber', x: 1320, quote: 'nicht_schoen',
+      text: 'Die Kammer ist dicht, die Leckrate liegt im grünen Bereich.\n\nDer Prozess bricht nur bei bestimmten Zustandswechseln ab – nicht zufällig.',
+      wrong: 'Die Kammer ist dicht. Der Abbruch kommt von der Software, nicht von der Hardware.' },
+    { id: 'log_ex', label: 'Exception-Log', kind: 'terminal', x: 1640, quote: 'nochmal',
+      text: 'Unhandled exception in VacuumSequence.Step()\n  state = SERVICE_PURGE  (unexpected)\n  at SequenceController.OnStateChange()\n\nDie Software kennt den Zustand nicht, in dem sie gelandet ist.',
+      wrong: 'Das Log meldet nur den Fehler. Fehlerursache steht höchstens zwischen den Zeilen.' },
+    { id: 'sequence', label: 'Ablaufsteuerung (Zustandsautomat)', kind: 'cabinet', x: 1950,
+      text: 'Zustände: PUMPDOWN → HIGH_VAC → VENT.\n\nWechselt die Anlage von HIGH_VAC direkt nach SERVICE_PURGE, gibt es dafür keinen Fall – kein else, kein default. Die Exception fliegt.' },
+    { id: 'kaffee', label: 'Kaffeemaschine', kind: 'coffee', x: 2200, egg: true,
+      text: 'Die Kaffeemaschine hat ebenfalls einen unbehandelten Zustand: „Bohnen leer“.' },
+  ],
+  tools: {
+    service: { text: 'Service: „Also bei uns funktioniert das.“\n\n„Hat sich schon mal jemand den Sonderfall Service-Purge angeschaut?“' },
+    backup: { text: 'Backup-Vergleich: Die vorherige Softwareversion hatte im Zustandsautomaten einen default-Zweig. Er wurde beim letzten Umbau entfernt.' },
+    breakpoint: { text: 'Breakpoint bei OnStateChange() gesetzt, Programm hält an. Neuer Zustand: SERVICE_PURGE. Der Automat hat dafür keinen Handler – bei diesem Zustandswechsel geht es nicht weiter.', highlight: 'sequence' },
+  },
+  solved: {
+    title: 'Ein unerwarteter Anlagenzustand wird nicht abgefangen',
+    explanation: 'Im Zustandsautomaten fehlt die Behandlung für den Sonderfall SERVICE_PURGE. Sensoren und Pumpen sind in Ordnung.',
+    aha: 'Die Exception entsteht nicht durch einen defekten Sensor, sondern durch einen fehlenden Sonderfall.',
+  },
+};

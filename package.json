@@ -1,0 +1,22 @@
+{
+  "name": "the-rumstutterer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "THE RUMSTUTTERER – The Hunt for the Bug (Phaser 3, TypeScript, Vite)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9",
+    "vite": "^7.3.8"
+  }
+}
