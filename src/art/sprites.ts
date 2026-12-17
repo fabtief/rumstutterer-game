@@ -9,7 +9,8 @@ export interface Look {
   hair: number; hairS: number; hairH: number;
   hairStyle: 'side' | 'short' | 'bun' | 'curly';
   brows: number; iris: number;
-  outfit: 'suit' | 'overall' | 'casual';
+  outfit: 'suit' | 'overall' | 'casual' | 'cleanroom' | 'blaumann' | 'eighties' | 'hawaii';
+  shoe?: number; shorts?: boolean; shortSleeves?: boolean;
   top: number; topS: number; bottom: number; bottomS: number;
   accent: number; glasses?: boolean; cape?: boolean;
 }
@@ -20,6 +21,16 @@ export const HERO: Look = {
   brows: 0x4a3525, iris: 0x6a8796, outfit: 'suit', top: 0x1e2840, topS: 0x141b2d, bottom: 0x1b2438, bottomS: 0x121929, accent: 0x18203a,
 };
 const SUPER: Look = { ...HERO, cape: true };
+
+/** Outfits für die Garderobe. Gesicht und Frisur bleiben immer wie auf dem Foto. */
+export type OutfitId = 'suit' | 'cleanroom' | 'blaumann' | 'eighties' | 'hawaii';
+export const OUTFITS: { id: OutfitId; name: string; look: Partial<Look> }[] = [
+  { id: 'suit', name: 'Anzug', look: {} },
+  { id: 'cleanroom', name: 'Reinraum', look: { outfit: 'cleanroom', top: 0xf4f6f8, topS: 0xc9d0da, bottom: 0xeef1f5, bottomS: 0xc0c8d2, accent: 0x9fd3ff, shoe: 0xdfe4ea } },
+  { id: 'blaumann', name: 'Blaumann', look: { outfit: 'blaumann', top: 0x2b4f9a, topS: 0x1e3a75, bottom: 0x2b4f9a, bottomS: 0x1e3a75, accent: 0xffc53d, shoe: 0x4a3322 } },
+  { id: 'eighties', name: '80er', look: { outfit: 'eighties', top: 0xff4fa3, topS: 0x7b3fe4, bottom: 0x8fb4e3, bottomS: 0x6a90c4, accent: 0x2ee6d6, shoe: 0xf4f6f8 } },
+  { id: 'hawaii', name: 'Hawaii', look: { outfit: 'hawaii', top: 0xff8a3d, topS: 0xd8662a, bottom: 0xc8a96a, bottomS: 0xa88a4e, accent: 0xffe08a, shoe: 0x8a5a34, shorts: true, shortSleeves: true } },
+];
 const RED: Look = {
   skin: 0xe8b590, skinS: 0xc98f6a, hair: 0x2b2420, hairS: 0x1a1512, hairH: 0x473a32, hairStyle: 'short',
   brows: 0x231c18, iris: 0x4a3a2a, outfit: 'overall', top: 0xd63031, topS: 0x9f2222, bottom: 0xc42a2b, bottomS: 0x8e1d1d, accent: 0xf2f2a0, glasses: true,
@@ -36,7 +47,7 @@ const PARTY: Look[] = [
 
 function drawPerson(scene: Phaser.Scene, key: string, o: Look, legPose: number, arms: Arms, jump = false): void {
   const a = new PixelArt(scene, key, 44, 88);
-  const shoe = 0x111317;
+  const shoe = o.shoe ?? 0x111317;
 
   // Umhang (Super-Bugfixer) hinter dem Körper
   if (o.cape) {
@@ -53,7 +64,9 @@ function drawPerson(scene: Phaser.Scene, key: string, o: Look, legPose: number, 
     a.r(x, y, 8, h, front ? o.bottom : o.bottomS);
     if (front) a.r(x + 6, y, 2, h, o.bottomS);
     if (o.outfit === 'overall') a.r(x, y + 10, 8, 2, o.accent);
-    a.r(x - (front ? 0 : 1), y + h, 10, 4, shoe).r(x + 1, y + h, 6, 1, 0x3a3f48);
+    if (o.shorts) { a.r(x + 1, y + 11, 6, h - 11, front ? o.skin : o.skinS); a.r(x, y + 10, 8, 1, o.bottomS); }
+    if (o.outfit === 'cleanroom') a.r(x, y + h - 6, 8, 6, 0xdfe4ea); // Überschuhe
+    a.r(x - (front ? 0 : 1), y + h, 10, 4, shoe).r(x + 1, y + h, 6, 1, o.outfit === 'eighties' ? 0xe31937 : 0x3a3f48);
   });
 
   // Rumpf
@@ -72,6 +85,26 @@ function drawPerson(scene: Phaser.Scene, key: string, o: Look, legPose: number, 
     a.r(24, 29, 2, 28, o.topS); // Reißverschluss
     a.r(11, 44, 25, 3, o.accent);
     a.r(28, 33, 6, 4, 0xffffff).r(29, 34, 4, 1, 0x3b82f6); // Namensschild
+  } else if (o.outfit === 'cleanroom') {
+    a.r(24, 29, 2, 28, 0xaab4c0); // Reißverschluss
+    a.r(28, 34, 6, 4, 0xffffff).r(29, 35, 4, 1, 0x3b82f6); // Ausweis
+    a.r(11, 50, 25, 1, 0xdfe4ea);
+  } else if (o.outfit === 'blaumann') {
+    a.r(19, 29, 11, 3, 0xf4f6f8); // T-Shirt am Hals
+    a.r(15, 29, 3, 12, 0x3e66b8).r(31, 29, 3, 12, 0x3e66b8); // Träger
+    a.r(15, 39, 3, 3, o.accent).r(31, 39, 3, 3, o.accent); // Knöpfe
+    a.r(18, 41, 14, 9, 0x24468a).r(18, 41, 14, 1, 0x3e66b8); // Latz-Tasche
+    a.r(28, 37, 1, 6, 0xe31937).r(30, 37, 1, 6, 0xffc53d); // Stifte
+  } else if (o.outfit === 'eighties') {
+    a.r(11, 29, 25, 10, o.top); a.r(11, 39, 25, 7, o.accent); a.r(11, 46, 25, 13, o.topS); // Farbblöcke
+    a.line(11, 39, 36, 39, 0xffffff, 1);
+    a.r(20, 29, 9, 4, 0x7b3fe4).r(24, 29, 2, 30, 0xdfe4ea); // Kragen, Reißverschluss
+  } else if (o.outfit === 'hawaii') {
+    for (let y = 0; y < 8; y++) { const half = Math.max(1, Math.round(4 - y * 0.5)); a.r(25 - half, 29 + y, half * 2, 1, o.skin); } // offener Kragen
+    a.r(17, 29, 4, 4, o.accent).r(29, 29, 4, 4, o.accent);
+    [[14, 36], [27, 34], [20, 44], [31, 47], [15, 51], [24, 53], [33, 40]].forEach(([x, y], i) => {
+      a.r(x, y, 3, 3, i % 2 ? 0xffffff : 0xffe08a).p(x + 1, y + 1, 0xe31937);
+    });
   } else {
     a.r(20, 29, 9, 3, o.topS); // Ausschnitt
     a.r(16, 40, 14, 3, o.accent).r(16, 44, 14, 2, o.topS);
@@ -96,6 +129,17 @@ function drawPerson(scene: Phaser.Scene, key: string, o: Look, legPose: number, 
       a.ctx.globalAlpha = 0.5; a.r(39, 29, 1, 3, 0xffffff).r(41, 28, 1, 3, 0xffffff); a.ctx.globalAlpha = 1;
     } else {
       a.r(31, 31, 6, 22, o.top).r(31, 53, 6, 5, o.skin);
+    }
+  }
+
+  if (o.shortSleeves) {
+    if (arms === 'up1' || arms === 'up2') {
+      const up = arms === 'up1';
+      a.r(up ? 6 : 8, 12, 6, 12, o.skinS).r(up ? 33 : 31, 14, 6, 10, o.skin);
+    } else {
+      a.r(7, 40, 6, 13, o.skinS);
+      if (arms === 'down') a.r(31, 40, 6, 13, o.skin);
+      else a.r(31, 40, 6, 3, o.skin);
     }
   }
 
@@ -135,6 +179,19 @@ function drawPerson(scene: Phaser.Scene, key: string, o: Look, legPose: number, 
   a.p(21, 19, 0xe9a88c).p(33, 19, 0xe9a88c); // Wangen
   a.r(24, 21, 7, 2, 0xb8695a).r(25, 21, 5, 1, 0xffffff).p(23, 20, 0xb8695a).p(31, 20, 0xb8695a); // Lächeln
   a.r(25, 23, 5, 1, 0xd98f7a);
+  // Kopf-Accessoires je Outfit
+  if (o.outfit === 'cleanroom') {
+    a.r(13, 0, 23, 6, 0xf4f6f8).r(12, 4, 5, 22, 0xf4f6f8).r(33, 4, 4, 22, 0xf4f6f8).r(12, 24, 25, 5, 0xf4f6f8); // Haube
+    a.r(12, 4, 2, 22, 0xc9d0da).r(16, 0, 18, 1, 0xdfe4ea);
+    a.r(18, 17, 16, 8, 0x9fd3ff).r(18, 17, 16, 1, 0xc8e9ff).r(18, 20, 16, 1, 0x7fbfe8).r(18, 23, 16, 1, 0x7fbfe8); // Mundschutz
+  } else if (o.outfit === 'eighties') {
+    a.r(14, 7, 22, 3, 0xe31937).r(14, 8, 22, 1, 0xffffff); // Stirnband
+    a.r(20, 13, 15, 4, 0x111317).r(21, 13, 4, 1, 0x7b3fe4).r(29, 13, 4, 1, 0x7b3fe4); // Sonnenbrille
+  } else if (o.outfit === 'hawaii') {
+    a.r(19, 3, 15, 3, 0x111317).r(20, 3, 4, 1, 0x56607a).r(28, 3, 4, 1, 0x56607a); // Sonnenbrille im Haar
+  } else if (o.outfit === 'blaumann') {
+    a.r(11, 10, 2, 8, 0xffc53d).r(11, 10, 2, 1, 0xe31937); // Bleistift hinterm Ohr
+  }
   if (o.glasses) { a.r(20, 13, 14, 1, 0x22262d).r(20, 13, 1, 5, 0x22262d).r(33, 13, 1, 5, 0x22262d).r(26, 13, 2, 2, 0x22262d); a.ctx.globalAlpha = 0.35; a.r(21, 14, 12, 3, 0x9fd8ff); a.ctx.globalAlpha = 1; }
   a.done();
 }
@@ -199,18 +256,24 @@ function icons(scene: Phaser.Scene): void {
 }
 
 export function buildSprites(scene: Phaser.Scene): void {
-  const looks: [string, Look, Arms][] = [['hero', HERO, 'laptop'], ['super', SUPER, 'cup'], ['red', RED, 'down'], ['blue', BLUE, 'down']];
+  const looks: [string, Look, Arms][] = [['red', RED, 'down'], ['blue', BLUE, 'down']];
+  OUTFITS.forEach((of) => {
+    looks.push([`hero-${of.id}`, { ...HERO, ...of.look }, 'laptop']);
+    looks.push([`super-${of.id}`, { ...SUPER, ...of.look }, 'cup']);
+  });
   looks.forEach(([name, look, arms]) => {
     [0, 1, 2, 3].forEach((p) => drawPerson(scene, `${name}_${p}`, look, p, arms));
     drawPerson(scene, `${name}_jump`, look, 0, arms, true);
   });
   PARTY.forEach((look, i) => { drawPerson(scene, `dancer${i}_a`, look, 0, 'up1'); drawPerson(scene, `dancer${i}_b`, look, 2, 'up2'); });
-  drawPerson(scene, 'hero_portrait', HERO, 0, 'down');
+
   const anim = (key: string, frames: string[], rate: number): void => {
     if (!scene.anims.exists(key)) scene.anims.create({ key, frames: frames.map((k) => ({ key: k })), frameRate: rate, repeat: -1 });
   };
-  anim('hero_walk', ['hero_1', 'hero_2', 'hero_3', 'hero_2'], 10);
-  anim('super_walk', ['super_1', 'super_2', 'super_3', 'super_2'], 12);
+  OUTFITS.forEach((of) => {
+    anim(`hero-${of.id}_walk`, [1, 2, 3, 2].map((i) => `hero-${of.id}_${i}`), 10);
+    anim(`super-${of.id}_walk`, [1, 2, 3, 2].map((i) => `super-${of.id}_${i}`), 12);
+  });
   anim('red_walk', ['red_1', 'red_2', 'red_3', 'red_2'], 7);
   anim('blue_walk', ['blue_1', 'blue_2', 'blue_3', 'blue_2'], 7);
   PARTY.forEach((_l, i) => anim(`dance${i}`, [`dancer${i}_a`, `dancer${i}_b`], 4 + i));

@@ -3,6 +3,7 @@ import { C, H, RECIPIENT_NAME, W, setupCamera } from '../config/game';
 import { lastName, remoteConfigured, sanitizeName, submitScore } from '../core/Highscore';
 import { formatTime, run } from '../core/RunState';
 import { Music } from '../core/Music';
+import { getOutfit } from '../core/outfit';
 import { buzz, Sfx } from '../core/Sfx';
 import { BUG_LEVELS, LEVELS } from '../data/levels';
 import { button, mkText, panel } from '../ui/text';
@@ -23,7 +24,7 @@ export class FinaleScene extends Phaser.Scene {
     buzz([60, 40, 60, 40, 200]);
     this.confetti();
     // Der Super-Bugfixer feiert mit
-    const hero = this.add.image(96, 300, 'super_0').setScale(2.4).setOrigin(0.5, 1).setDepth(2);
+    const hero = this.add.image(96, 300, `super-${getOutfit()}_0`).setScale(2.4).setOrigin(0.5, 1).setDepth(2);
     this.tweens.add({ targets: hero, y: 288, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     [0, 1, 2].forEach((i) => this.add.sprite(W - 150 + i * 46, 300, `dancer${i}_a`).setOrigin(0.5, 1).setScale(1.3).play(`dance${i}`));
 

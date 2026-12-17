@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance';
 import { C, CHAR_SCALE, FLOOR_Y, H, PX, ZOOM } from '../config/game';
 import { formatTime, run } from '../core/RunState';
 import { Music } from '../core/Music';
+import { getOutfit } from '../core/outfit';
 import { buzz, Sfx } from '../core/Sfx';
 import { DODGE_LINES, RED_COLLEAGUE_LINES, SUCCESS_JOKES } from '../data/jokes';
 import { LEVELS } from '../data/levels';
@@ -51,7 +52,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
   private frozen = false;
   private faultOpened = false;
   private wrongTries = 0;
-  private look: 'hero' | 'super' = 'hero';
+  private look = 'hero-suit';
 
   constructor() { super('Level'); }
 
@@ -59,7 +60,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
     this.idx = data.index ?? run.levelIndex;
     this.nearest = null; this.walkTarget = null; this.bubble = undefined; this.arrow = undefined;
     this.colleague = undefined; this.started = false; this.solved = false; this.frozen = false;
-    this.faultOpened = false; this.wrongTries = 0; this.look = 'hero';
+    this.faultOpened = false; this.wrongTries = 0; this.look = `hero-${getOutfit()}`;
   }
 
   create(): void {
@@ -72,7 +73,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
     const floor = this.add.zone(ww / 2, FLOOR_Y + 40, ww, 80);
     this.physics.add.existing(floor, true);
 
-    this.player = this.physics.add.sprite(this.set.startX, FLOOR_Y - 2, 'hero_0').setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(10);
+    this.player = this.physics.add.sprite(this.set.startX, FLOOR_Y - 2, `${this.look}_0`).setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(10);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setSize(18, 80).setOffset(13, 6).setGravityY(BALANCE.gravity);
     this.player.setCollideWorldBounds(true);
@@ -313,7 +314,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
     this.removeColleague();
     this.player.setVelocityX(0).setFlipX(false);
     this.player.anims.stop();
-    this.player.setTexture('super_0');
+    this.player.setTexture(`super-${getOutfit()}_0`);
     Sfx.play('power');
     buzz([60, 40, 60, 40, 200]);
     this.cameras.main.flash(500, 255, 230, 140);
@@ -325,7 +326,7 @@ export class LevelScene extends Phaser.Scene implements LevelApi {
     this.set.fix();
     this.time.delayedCall(1400, () => {
       aura.stop();
-      this.look = 'super';
+      this.look = `super-${getOutfit()}`;
       this.ui.banner('SUPER-BUGFIXER!', '#ffc53d', 1800, () => this.success());
     });
   }

@@ -3,6 +3,17 @@
 Alle wichtigen Änderungen an **THE RUMSTUTTERER – The Hunt for the Bug**.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [0.6.0] – 2026-12-17
+
+### Hinzugefügt
+- **Garderobe im Hauptmenü:** fünf Outfits für die Spielfigur – Anzug (Standard), Reinraum (Overall, Haube, Mundschutz), Blaumann (Latzhose, Bleistift hinterm Ohr), 80er (Neon-Jacke, Stirnband, Sonnenbrille) und Hawaii (Hemd, Shorts, Sonnenbrille im Haar). Gesicht und Frisur bleiben wie auf dem Foto. Die Wahl wird gespeichert und gilt auch für den Super-Bugfixer.
+- Laufende Vorschau der Spielfigur im Hauptmenü.
+- iPhone/iPad: Hinweis im Menü, wie das Spiel über „Zum Home-Bildschirm“ im Vollbild startet (Safari erlaubt Webseiten auf dem iPhone keinen Vollbildmodus).
+- App-Symbol (Kopf der Spielfigur) und Web-App-Einstellungen für den Home-Bildschirm.
+
+### Geändert
+- Hilfe-Text nennt den Operator Desk.
+
 ## [0.5.1] – 2026-12-11
 
 ### Behoben
